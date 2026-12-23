@@ -1,0 +1,96 @@
+name: Plumbline eval gate
+description: >
+  Run your golden dataset on the pull request and on its base branch, compare
+  them with paired statistical tests, comment the report on the PR and fail the
+  check when a significant regression beyond its margin is found.
+branding:
+  icon: check-circle
+  color: gray-dark
+
+inputs:
+  config:
+    description: Path to plumbline.toml
+    default: plumbline.toml
+  python-version:
+    default: "3.12"
+  install:
+    description: Command that installs your project (and plumbline)
+    default: pip install -e .
+  accept-label-prefix:
+    description: >
+      PR labels like "plumbline-accept:cost_usd" mark a regression a reviewer
+      has accepted; the metric is still reported but does not block.
+    default: "plumbline-accept:"
+  comment:
+    description: Post or update a sticky PR comment with the report
+    default: "true"
+  strict:
+    description: Treat inconclusive (WARN) results as failures
+    default: "false"
+
+outputs:
+  status:
+    description: pass | warn | fail
+    value: ${{ steps.gate.outputs.status }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+        cache: pip
+
+    - name: Evaluate the base branch (baseline)
+      shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        set -euo pipefail
+        git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+        python -m venv "$RUNNER_TEMP/base-venv"
+        source "$RUNNER_TEMP/base-venv/bin/activate"
+        (cd "$RUNNER_TEMP/base" && ${{ inputs.install }} && \
+          GITHUB_SHA="$BASE_SHA" plumbline eval --config "${{ inputs.config }}" \
+            --name "base $(echo $BASE_SHA | cut -c1-7)" --out "$RUNNER_TEMP/baseline.json")
+        deactivate
+
+    - name: Evaluate the pull request and gate it
+      id: gate
+      shell: bash
+      env:
+        LABELS: ${{ toJson(github.event.pull_request.labels.*.name) }}
+        PREFIX: ${{ inputs.accept-label-prefix }}
+      run: |
+        set -uo pipefail
+        ${{ inputs.install }}
+        ACCEPT=$(python -c "import json,os; p=os.environ['PREFIX']; print(','.join(l[len(p):] for l in json.loads(os.environ['LABELS'] or '[]') if l.startswith(p)))")
+        STRICT=""; [ "${{ inputs.strict }}" = "true" ] && STRICT="--strict"
+        plumbline gate --config "${{ inputs.config }}" --baseline "$RUNNER_TEMP/baseline.json" \
+          --name "PR #${{ github.event.pull_request.number }}" ${ACCEPT:+--accept "$ACCEPT"} $STRICT \
+          --report "$RUNNER_TEMP/gate.md" --json "$RUNNER_TEMP/gate.json"
+        CODE=$?
+        echo "status=$(python -c "import json;print(json.load(open('$RUNNER_TEMP/gate.json'))['status'])")" >> "$GITHUB_OUTPUT"
+        echo "code=$CODE" >> "$GITHUB_OUTPUT"
+
+    - name: Comment on the pull request
+      if: inputs.comment == 'true' && always()
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        set -euo pipefail
+        BODY="$RUNNER_TEMP/body.md"
+        { echo "<!-- plumbline-gate -->"; cat "$RUNNER_TEMP/gate.md"; } > "$BODY"
+        ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+             --jq '.[] | select(.body | startswith("<!-- plumbline-gate -->")) | .id' | head -n1)
+        if [ -n "$ID" ]; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -F body=@"$BODY" > /dev/null
+        else
+          gh pr comment "$PR" --body-file "$BODY"
+        fi
+
+    - name: Fail the check on a regression
+      shell: bash
+      run: exit ${{ steps.gate.outputs.code }}
