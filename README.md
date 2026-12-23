@@ -1,5 +1,7 @@
 # Plumbline
 
+[![ci](https://github.com/ahmedashrafk13/plumbline/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmedashrafk13/plumbline/actions/workflows/ci.yml) [![demo](https://github.com/ahmedashrafk13/plumbline/actions/workflows/demo.yml/badge.svg)](https://ahmedashrafk13.github.io/plumbline/)
+
 **Evaluation and observability for LLM systems.** Plumbline traces every prompt and tool call in production, scores your system against versioned golden datasets, blocks pull requests in CI when quality drops, and runs A/B prompt experiments that stay valid when you check them every day.
 
 It is built around one question most LLM tooling skips: **is this difference real, or noise?** LLM outputs vary from run to run, so a gate that fails on any drop blocks most pull requests that change nothing. Plumbline uses paired statistical tests, practical margins and multiple-comparison control, and a Monte Carlo study checks that the guarantees hold. The study's results are below.
@@ -196,7 +198,7 @@ The statistics are implemented from scratch on numpy and checked against scipy i
 - **BCa under-covers at very small n** (89% at n = 30). Use at least ~100 examples.
 - **mSPRT uses a plug-in variance**, so its guarantee is asymptotic. In the study, the false positive rate was 2.2%, well under 5%.
 - **Examples are assumed independent.** Repeats of the same example are averaged before testing, but near-duplicate examples in a golden set still overstate the evidence.
-- The GitHub Action and workflows are written for GitHub-hosted runners and have not yet been run on GitHub.
+- The PR gate Action runs against this repo's own demo agent; it has not yet been exercised on a third-party repository.
 
 ## Development
 
