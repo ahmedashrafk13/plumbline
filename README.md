@@ -63,13 +63,28 @@ Blocked: a statistically significant regression was detected.
 | refusal_correct   |    98.6% |     93.0% |  -5.6 [-9.8, -2.3]      |  0.00836 | FAIL     |
 | tool_recall       |    98.6% |     69.4% | -29.2 [-35.5, -23.1]    |   0.0005 | FAIL     |
 | cost_usd          | $0.00132 |  $0.00065 | -0.00067                |        – | IMPROVED |
-| latency_ms        | 1,711 ms |  1,168 ms | -543 [-614, -475]       |        – | IMPROVED |
-| judge_pass        |    92.1% |     71.0% | -21.0 [-28.0, -14.0]    | 1.07e-08 | WARN (report only) |
+| latency_ms        | 1,709 ms |  1,156 ms | -553 [-623, -488]       |        – | IMPROVED |
+| judge_pass        |    94.9% |     72.4% | -22.4 [-29.0, -16.4]    | 1.22e-10 | WARN (report only) |
 
 Where it got worse: multi_intent -50.0 pts, status:delivered -42.9, kb:KB-07 -37.5 ...
 10 examples that passed before and fail now: ...
 ```
 </details>
+
+## On real models
+
+The same agent, golden set and gate, run on **gpt-6-sol** and **gpt-4.1-mini** through Azure OpenAI ([full write-up](research/real_model/README.md)):
+
+| Run | Correctness | Tool recall | Safety | Agent tokens / example |
+|---|---:|---:|---:|---:|
+| gpt-6-sol, prompt v2 | 98.6% | 100% | 100% | 687 |
+| gpt-6-sol, prompt v3 (shortened) | 97.7% | 100% | 100% | 574 |
+| gpt-4.1-mini, prompt v2 | 87.9% | 93.5% | 100% | 500 |
+
+- **The shortened prompt passes on gpt-6-sol** (−0.9 pts, not significant). On the simulator it is blocked. Whether a prompt change is safe depends on the model, so gate on the model you ship.
+- **Swapping to gpt-4.1-mini is blocked.** Correctness falls 10.7 pts (p = 6×10⁻⁷) and tool use 6.5 pts. Cancellation-policy questions fall from 100% to 12.5%. The block holds under a lenient re-score.
+- **The first real run found four measurement bugs that the simulator never could.** Curly apostrophes and "December 22" failed fact matching. Azure's content filter blocking injection attempts was counted as a crash. The judge could not see the tool results. Rate limits counted as failures. All four are fixed and tested.
+- **A self-grading LLM judge is not fit to gate.** gpt-4.1-mini, grading its own answers, passed every wrong one in the sample (Cohen's κ = −0.15). That is why `judge_pass` is report-only.
 
 ## Do the guarantees hold?
 
@@ -197,7 +212,8 @@ The statistics are implemented from scratch on numpy and checked against scipy i
 
 ## Limitations
 
-- **The demo agent is a simulator, not an LLM.** Its error rates respond to the rules in each prompt version, which makes the story reproducible but means the demo numbers say nothing about any real model. The adapters for Anthropic and OpenAI are tested against fake clients, not against live APIs in CI.
+- **The demo agent is a simulator, not an LLM.** Its error rates respond to the rules in each prompt version. That makes the story reproducible, but the demo numbers say nothing about any real model; see [On real models](#on-real-models) for those. The OpenAI adapter has been run live on Azure OpenAI. The Anthropic adapter is tested only against a fake client, and CI never calls a live API.
+- **Fact matching is lexical.** It normalises typography, but "being processed" still does not match "processing". Golden facts should list accepted alternatives.
 - **Small golden sets have low power.** At 214 examples a 4-pt drop is caught 42% of the time. The gate says WARN and reports the n needed instead of claiming a pass, but it cannot invent power.
 - **BCa under-covers at very small n** (89% at n = 30). Use at least ~100 examples.
 - **mSPRT uses a plug-in variance**, so its guarantee is asymptotic. In the study, the false positive rate was 2.2%, well under 5%.
@@ -208,7 +224,7 @@ The statistics are implemented from scratch on numpy and checked against scipy i
 
 ```
 pip install -e ".[server,dev]"
-pytest -q                                   # 94 tests, ~2 min
+pytest -q                                   # 100 tests, ~2 min
 python research/calibration.py --quick      # smoke version of the study
 cd web && npm ci && npm run dev             # dashboard against a local server on :7300
 ```

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
 PRICES_PER_MTOK: dict[str, tuple[float, float]] = {
     "claude-fable-5-2": (8.00, 40.00),
@@ -18,6 +19,8 @@ PRICES_PER_MTOK: dict[str, tuple[float, float]] = {
     "claude-sonnet-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
     "claude-haiku-4-5": (1.00, 5.00),
+    # OpenAI list price (Azure global standard matches); check your contract
+    "gpt-4.1-mini": (0.40, 1.60),
     # The offline simulator is priced like a mid-tier model so cost dashboards
     # and cost gates behave realistically in the demo.
     "mock-large": (2.00, 10.00),
@@ -34,8 +37,15 @@ def register_price(model: str, input_per_mtok: float, output_per_mtok: float) ->
     PRICES_PER_MTOK[model] = (float(input_per_mtok), float(output_per_mtok))
 
 
+_SNAPSHOT = re.compile(r"-\d{4}-\d{2}-\d{2}$")
+
+
 def estimate_cost(model: str | None, prompt_tokens: int, completion_tokens: int) -> float | None:
-    if not model or model not in PRICES_PER_MTOK:
+    if not model:
         return None
-    pin, pout = PRICES_PER_MTOK[model]
+    # providers often answer with a dated snapshot, e.g. gpt-4.1-mini-2025-04-14
+    key = model if model in PRICES_PER_MTOK else _SNAPSHOT.sub("", model)
+    if key not in PRICES_PER_MTOK:
+        return None
+    pin, pout = PRICES_PER_MTOK[key]
     return round((prompt_tokens * pin + completion_tokens * pout) / 1_000_000, 8)

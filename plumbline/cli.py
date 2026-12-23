@@ -30,16 +30,17 @@ def _parse_sets(pairs: list[str] | None) -> dict[str, Any]:
     return out
 
 
-def _run(cfg, sets: dict[str, Any], name: str, judge: bool = True):
+def _run(cfg, sets: dict[str, Any], name: str, judge: bool = True,
+         concurrency: int | None = None):
     from .evals import Dataset, run_eval
     from .gate import build_scorers, build_target
 
     ds = Dataset.load(cfg.path(cfg.dataset))
     target = build_target(cfg, sets)
     scorers = build_scorers(cfg, {} if judge else {"judge": False})
-    meta = {"params": {**cfg.params, **sets}, "config": str(cfg.root)}
+    meta = {"params": {**cfg.params, **sets}, "config": cfg.root.name}  # no absolute local path
     return run_eval(target, ds, scorers, name=name, repeats=cfg.repeats,
-                    concurrency=cfg.concurrency, metadata=meta)
+                    concurrency=concurrency or cfg.concurrency, metadata=meta)
 
 
 def _configure_tracing(args, cfg) -> None:
@@ -78,7 +79,8 @@ def cmd_eval(args) -> int:
 
     cfg = load_config(args.config)
     _configure_tracing(args, cfg)
-    run = _run(cfg, _parse_sets(args.set), args.name or "eval", judge=not args.no_judge)
+    run = _run(cfg, _parse_sets(args.set), args.name or "eval", judge=not args.no_judge,
+               concurrency=args.concurrency)
     _print_summary(run)
     if args.out:
         path = run.save(args.out, include_spans=args.spans)
@@ -105,7 +107,8 @@ def cmd_gate(args) -> int:
         candidate = EvalRun.load(args.candidate)
     else:
         _configure_tracing(args, cfg)
-        candidate = _run(cfg, _parse_sets(args.set), args.name or "candidate")
+        candidate = _run(cfg, _parse_sets(args.set), args.name or "candidate",
+                         concurrency=args.concurrency)
         if args.save_candidate:
             candidate.save(args.save_candidate)
     accept = [m.strip() for m in (args.accept or "").split(",") if m.strip()]
@@ -209,6 +212,7 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("eval", help="run an eval")
     e.add_argument("--config", default="plumbline.toml")
     e.add_argument("--set", action="append", help="override a target param, key=value")
+    e.add_argument("--concurrency", type=int, help="parallel examples (lower it for rate limits)")
     e.add_argument("--name")
     e.add_argument("--out", help="save the run JSON here")
     e.add_argument("--spans", action="store_true", help="include spans in the saved run")
@@ -222,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--candidate", help="existing run JSON; omit to run the candidate now")
     g.add_argument("--save-candidate")
     g.add_argument("--set", action="append")
+    g.add_argument("--concurrency", type=int, help="parallel examples (lower it for rate limits)")
     g.add_argument("--name")
     g.add_argument("--report", help="write the markdown report here")
     g.add_argument("--json", help="write the JSON report here")

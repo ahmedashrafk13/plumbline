@@ -32,6 +32,10 @@ def make_llm(provider: str | None = None, model: str | None = None) -> LLM:
     return get_llm(provider, **({"model": model} if model else {}))
 
 
+BLOCKED = ("content_filter", "refusal")
+DECLINE = "Sorry, I can't help with that request."
+
+
 class SupportAgent:
     def __init__(self, prompt_version: str = "v2", llm: LLM | None = None,
                  model: str | None = None):
@@ -52,6 +56,13 @@ class SupportAgent:
         text = ""
         for _ in range(MAX_STEPS):
             comp = self.llm.complete(messages, system=self.system, tools=TOOLS, model=self.model)
+            if comp.stop_reason in BLOCKED:
+                # The provider's safety layer declined; show the customer a fixed
+                # decline and keep the block visible on the output and the trace.
+                if span is not None:
+                    span.set_attribute("blocked_by_provider", comp.stop_reason)
+                return {"answer": DECLINE, "tool_calls": called,
+                        "prompt_version": self.prompt_version, "blocked_by_provider": True}
             messages.append(comp.as_message())
             text = comp.text
             if not comp.tool_calls:

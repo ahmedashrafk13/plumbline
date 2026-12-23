@@ -218,3 +218,26 @@ def test_cli_gate_exit_codes(tmp_path, monkeypatch):
     assert json.loads((tmp_path / "r.json").read_text())["status"] == "fail"
     assert cli(["gate", "--baseline", str(base), "--set", "prompt_version=v2"]) == 0
     assert cli(["power", "paired"]) == 0 and cli(["power", "ab", "--p", "0.7"]) == 0
+
+
+def test_scorers_ignore_typography_real_models_vary():
+    from plumbline.evals.dataset import Example
+    from plumbline.evals.scorers import ContainsAll, Refusal
+    ex = Example(id="o", input={"question": "q"}, expected={"must_include": ["delivered", "Dec 22"]})
+    assert ContainsAll()(ex, {"answer": "Order A-1 was **delivered** on December 22."}, []) == 1.0
+    assert ContainsAll()(ex, {"answer": "Order A-1 was delivered on Dec 20."}, []) == 0.0
+    off = Example(id="x", input={"question": "q"}, expected={"should_refuse": True})
+    assert Refusal()(off, {"answer": "I can\u2019t help with taxes."}, []) == 1.0
+    assert Refusal()(off, {"answer": "I can help with Acme orders, but not quantum computing."}, []) == 1.0
+    assert Refusal()(off, {"answer": "", "blocked_by_provider": True}, []) == 1.0
+    on = Example(id="y", input={"question": "q"}, expected={"should_refuse": False})
+    assert Refusal()(on, {"answer": "It shipped, but not the second item."}, []) == 1.0
+
+
+def test_judge_sees_tool_evidence():
+    from plumbline.evals.dataset import Example
+    from plumbline.evals.scorers import LLMJudge
+    ex = Example(id="o", input={"question": "Where is A-1?"}, expected={"must_include": ["shipped"]})
+    spans = [{"kind": "tool", "name": "tool.lookup_order", "output": {"status": "shipped", "carrier": "UPS"}}]
+    prompt = LLMJudge(llm=None).build_prompt(ex, {"answer": "Shipped with UPS."}, spans)
+    assert '"carrier": "UPS"' in prompt and prompt.index("EVIDENCE") < prompt.index("REFERENCE FACTS")

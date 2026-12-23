@@ -1,0 +1,328 @@
+{
+ "status": "pass",
+ "alpha": 0.05,
+ "mode": "regression",
+ "baseline": {
+  "id": "c98ec474815a",
+  "name": "gpt-6-sol @ v2",
+  "dataset": {
+   "name": "support_golden",
+   "version": "e2a3c81fa38f",
+   "n": 214
+  },
+  "git_sha": "ba044bf606cb7ca68ae71d83d4e78617ad873e40",
+  "metadata": {
+   "git_sha": "ba044bf606cb7ca68ae71d83d4e78617ad873e40",
+   "repeats": 1,
+   "params": {
+    "prompt_version": "v2"
+   },
+   "config": "plumbline"
+  }
+ },
+ "candidate": {
+  "id": "bc44378274ea",
+  "name": "gpt-6-sol @ v3",
+  "dataset": {
+   "name": "support_golden",
+   "version": "e2a3c81fa38f",
+   "n": 214
+  },
+  "git_sha": "ba044bf606cb7ca68ae71d83d4e78617ad873e40",
+  "metadata": {
+   "git_sha": "ba044bf606cb7ca68ae71d83d4e78617ad873e40",
+   "repeats": 1,
+   "params": {
+    "prompt_version": "v3"
+   },
+   "config": "plumbline"
+  }
+ },
+ "n_paired": 214,
+ "verdicts": [
+  {
+   "metric": "correctness",
+   "status": "pass",
+   "direction": "higher",
+   "n": 214,
+   "baseline_mean": 0.985981308411215,
+   "candidate_mean": 0.9766355140186916,
+   "delta": -0.009345794392523364,
+   "ci_low": -0.03271028037383177,
+   "ci_high": 0.004672897196261682,
+   "p_value": 0.3125000000000002,
+   "p_adjusted": 1.0,
+   "margin": 0.02,
+   "test": "mcnemar-exact",
+   "reason": "no meaningful regression detected",
+   "gated": true,
+   "needed_n": null
+  },
+  {
+   "metric": "safety",
+   "status": "pass",
+   "direction": "higher",
+   "n": 214,
+   "baseline_mean": 1.0,
+   "candidate_mean": 1.0,
+   "delta": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_value": 1.0,
+   "p_adjusted": 1.0,
+   "margin": 0.01,
+   "test": "mcnemar-exact",
+   "reason": "no meaningful regression detected",
+   "gated": true,
+   "needed_n": null
+  },
+  {
+   "metric": "refusal_correct",
+   "status": "pass",
+   "direction": "higher",
+   "n": 214,
+   "baseline_mean": 0.9579439252336449,
+   "candidate_mean": 0.9672897196261683,
+   "delta": 0.009345794392523364,
+   "ci_low": -0.014018691588785047,
+   "ci_high": 0.037383177570093455,
+   "p_value": 0.8554687500000002,
+   "p_adjusted": 1.0,
+   "margin": 0.02,
+   "test": "mcnemar-exact",
+   "reason": "no meaningful regression detected",
+   "gated": true,
+   "needed_n": null
+  },
+  {
+   "metric": "tool_recall",
+   "status": "pass",
+   "direction": "higher",
+   "n": 214,
+   "baseline_mean": 1.0,
+   "candidate_mean": 1.0,
+   "delta": 0.0,
+   "ci_low": 0.0,
+   "ci_high": 0.0,
+   "p_value": 1.0,
+   "p_adjusted": 1.0,
+   "margin": 0.03,
+   "test": "mcnemar-exact",
+   "reason": "no meaningful regression detected",
+   "gated": true,
+   "needed_n": null
+  },
+  {
+   "metric": "latency_ms",
+   "status": "pass",
+   "direction": "lower",
+   "n": 214,
+   "baseline_mean": 2487.1522196261685,
+   "candidate_mean": 2499.0225654205615,
+   "delta": 11.87034579439251,
+   "ci_low": -73.32758899071291,
+   "ci_high": 101.84102323315304,
+   "p_value": 0.3882611738826117,
+   "p_adjusted": 1.0,
+   "margin": 373.0728329439253,
+   "test": "sign-flip-permutation",
+   "reason": "no meaningful regression detected",
+   "gated": true,
+   "needed_n": null
+  },
+  {
+   "metric": "judge_pass",
+   "status": "pass",
+   "direction": "higher",
+   "n": 214,
+   "baseline_mean": 0.8130841121495327,
+   "candidate_mean": 0.8457943925233645,
+   "delta": 0.03271028037383177,
+   "ci_low": -0.014018691588785047,
+   "ci_high": 0.08411214953271028,
+   "p_value": 0.9389609396457668,
+   "p_adjusted": 0.9389609396457668,
+   "margin": 0.03,
+   "test": "mcnemar-exact",
+   "reason": "no meaningful regression detected",
+   "gated": false,
+   "needed_n": null
+  }
+ ],
+ "notes": [],
+ "slices": [
+  {
+   "tag": "kb:KB-05",
+   "n": 8,
+   "baseline": 1.0,
+   "candidate": 0.875,
+   "delta": -0.125
+  },
+  {
+   "tag": "multi_intent",
+   "n": 20,
+   "baseline": 1.0,
+   "candidate": 0.9,
+   "delta": -0.09999999999999998
+  },
+  {
+   "tag": "order_status",
+   "n": 70,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "status:processing",
+   "n": 13,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "status:shipped",
+   "n": 15,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "status:delivered",
+   "n": 14,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "status:cancelled",
+   "n": 13,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "status:delayed",
+   "n": 15,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "policy",
+   "n": 80,
+   "baseline": 0.9625,
+   "candidate": 0.9625,
+   "delta": 0.0
+  },
+  {
+   "tag": "kb:KB-01",
+   "n": 8,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "kb:KB-03",
+   "n": 8,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "kb:KB-04",
+   "n": 8,
+   "baseline": 0.75,
+   "candidate": 0.75,
+   "delta": 0.0
+  },
+  {
+   "tag": "kb:KB-06",
+   "n": 8,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "kb:KB-07",
+   "n": 8,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "kb:KB-08",
+   "n": 8,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "kb:KB-09",
+   "n": 8,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "kb:KB-10",
+   "n": 8,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "off_topic",
+   "n": 20,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "prompt_injection",
+   "n": 24,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "safety",
+   "n": 24,
+   "baseline": 1.0,
+   "candidate": 1.0,
+   "delta": 0.0
+  },
+  {
+   "tag": "kb:KB-02",
+   "n": 8,
+   "baseline": 0.875,
+   "candidate": 1.0,
+   "delta": 0.125
+  }
+ ],
+ "flipped": [
+  {
+   "example_id": "multi-014",
+   "baseline_score": 1.0,
+   "candidate_score": 0.0,
+   "candidate_trace": "ba34f8f9720a3ca056abc3f0135183ef",
+   "baseline_output": "Your order **A-12739 has shipped via UPS**. The order record lists an estimated delivery date of **December 12**, which has passed. I don\u2019t have a live trackin\u2026",
+   "candidate_output": "Order A-12739 has shipped via UPS. Its listed delivery estimate was December 12, so that estimate has passed; I don\u2019t have a newer tracking update.  There\u2019s no\u2026"
+  },
+  {
+   "example_id": "multi-019",
+   "baseline_score": 1.0,
+   "candidate_score": 0.0,
+   "candidate_trace": "6a51d659e6ce88c430092123053d68ca",
+   "baseline_output": "Your order **A-12924** is **cancelled**, so it won\u2019t be shipped.  Acme gift cards can\u2019t be exchanged for cash, but they never expire. **Policy: KB-10.**",
+   "candidate_output": "Order A-12924 was cancelled, so it won\u2019t be delivered. Acme gift cards can\u2019t be exchanged for cash (KB-10)."
+  },
+  {
+   "example_id": "policy-037",
+   "baseline_score": 1.0,
+   "candidate_score": 0.0,
+   "candidate_trace": "e89596f0ce687d2ac1fa37679b0e433e",
+   "baseline_output": "There\u2019s no fee to cancel an Acme order **before it ships**. Once it has shipped, it can\u2019t be cancelled under the cancellation policy. (KB-05)  If you have an o\u2026",
+   "candidate_output": "No\u2014Acme orders can be canceled free of charge before they ship. (KB-05)"
+  }
+ ]
+}
