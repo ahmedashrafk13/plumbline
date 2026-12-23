@@ -8,6 +8,10 @@ It is built around one question most LLM tooling skips: **is this difference rea
 
 **Live demo:** https://ahmedashrafk13.github.io/plumbline/ (read-only, simulated data, no keys needed)
 
+**See the gate on real pull requests in this repo:**
+- [#1 Tighten the support system prompt](https://github.com/ahmedashrafk13/plumbline/pull/1) is **blocked**. The shorter prompt drops two rules. Correctness falls 20.6 pts and tool use 29.2 pts, while cost and latency improve, which is why a dashboard alone would miss it.
+- [#2 Reword the tone rule](https://github.com/ahmedashrafk13/plumbline/pull/2) is **not blocked**. A harmless rewording moved correctness by −2.8 pts through run-to-run variation. That is beyond the 2-pt margin, so a naive gate would fail it. Plumbline finds it not significant (p = 0.21), keeps the check green, and reports that ~569 examples would settle it.
+
 ```
 pip install -e ".[server]"
 plumbline seed-demo --db sqlite:///demo.db     # 14 days of traffic, 5 eval runs, 4 CI gates, 2 experiments
@@ -198,7 +202,7 @@ The statistics are implemented from scratch on numpy and checked against scipy i
 - **BCa under-covers at very small n** (89% at n = 30). Use at least ~100 examples.
 - **mSPRT uses a plug-in variance**, so its guarantee is asymptotic. In the study, the false positive rate was 2.2%, well under 5%.
 - **Examples are assumed independent.** Repeats of the same example are averaged before testing, but near-duplicate examples in a golden set still overstate the evidence.
-- CI and the demo deploy run on every push. The PR gate Action only runs on pull requests and has not yet been exercised on one.
+- The PR gate Action is exercised on this repository's own pull requests (see #1 and #2), not yet on a third-party project.
 
 ## Development
 
