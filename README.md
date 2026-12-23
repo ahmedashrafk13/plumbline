@@ -198,7 +198,7 @@ The statistics are implemented from scratch on numpy and checked against scipy i
 - **BCa under-covers at very small n** (89% at n = 30). Use at least ~100 examples.
 - **mSPRT uses a plug-in variance**, so its guarantee is asymptotic. In the study, the false positive rate was 2.2%, well under 5%.
 - **Examples are assumed independent.** Repeats of the same example are averaged before testing, but near-duplicate examples in a golden set still overstate the evidence.
-- The PR gate Action runs against this repo's own demo agent; it has not yet been exercised on a third-party repository.
+- CI and the demo deploy run on every push. The PR gate Action only runs on pull requests and has not yet been exercised on one.
 
 ## Development
 
