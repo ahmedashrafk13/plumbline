@@ -1,0 +1,32 @@
+# Dogfooding: every PR to this repo is gated by Plumbline itself. Try it by
+# opening a PR that edits examples/support_agent/prompts/v2.md.
+name: eval-gate
+
+on:
+  pull_request:
+    paths:
+      - "examples/**"
+      - "plumbline/**"
+      - "datasets/**"
+      - "plumbline.toml"
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: eval-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./
+        with:
+          install: pip install -e .
